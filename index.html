@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Meu CPMA - Controle para Motoristas por Aplicativos</title>
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="style.css">
+    <!-- Link do manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+
+        <!-- Registro do Service Worker -->
+        <script>
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js')
+            .then(() => console.log('Service Worker registrado com sucesso!'))
+            .catch(err => console.log('Falha ao registrar: ', err));
+             }
+            </script>
+
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans min-h-screen pb-12 select-none">
+
+    <section id="tela-login" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center px-4">
+        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-sm border border-gray-100">
+            <div class="text-center mb-6">
+                <span class="text-4xl">🔑</span>
+                <h2 id="login-titulo" class="text-xl font-black text-slate-900 mt-2">Aceder ao Painel</h2>
+                <p id="login-subtitulo" class="text-xs text-gray-400 mt-0.5">Introduza o seu código para continuar</p>
+            </div>
+            
+            <form onsubmit="gerenciarAutenticacaoPIN(event)" class="space-y-4">
+                <div>
+                    <label id="login-label-input" class="block text-[10px] font-bold text-gray-500 uppercase mb-1 tracking-wider">Digite seu PIN</label>
+                    <input type="password" id="login-pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" required 
+                           class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-center font-black text-lg tracking-widest focus:outline-slate-400" 
+                           placeholder="••••">
+                </div>
+                
+                <div id="login-erro" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-lg text-center">
+                    PIN incorreto. Tente novamente.
+                </div>
+
+                <button type="submit" id="btn-login-submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-black py-3.5 rounded-xl transition-colors uppercase tracking-wider mt-2">
+                    Confirmar PIN
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <div id="conteudo-app" class="hidden">
+        <header class="bg-slate-900 text-white pt-8 pb-5 shadow-md text-center sticky top-0 z-40 flex flex-col items-center justify-center relative">
+            <h1 class="text-xl font-bold tracking-wide">🚕 Meu CPMA</h1>
+            <p class="text-xs text-gray-400 mt-0.5">Controle para Motoristas por Aplicativos</p>
+            
+            <button onclick="executarLogout()" class="absolute right-4 bottom-5 text-[10px] font-black tracking-wider text-red-400 hover:text-red-300 uppercase border border-red-500/30 px-2 py-1 rounded-md">
+                Bloquear 🔒
+            </button>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 mt-4">
+            
+            <div class="flex flex-wrap justify-center gap-1 bg-white p-1.5 rounded-xl shadow-xs mb-5 max-w-2xl mx-auto border border-gray-200">
+                <button onclick="switchTab('cronometro')" id="btn-cronometro" class="flex-1 min-w-[70px] py-2 text-[11px] font-black rounded-lg bg-slate-900 text-white transition-all">⏱️ CRONÔMETRO</button>
+                <button onclick="switchTab('diario')" id="btn-diario" class="flex-1 min-w-[70px] py-2 text-[11px] font-black rounded-lg text-gray-500 hover:bg-gray-50 transition-all">DIÁRIO</button>
+                <button onclick="switchTab('semanal')" id="btn-semanal" class="flex-1 min-w-[70px] py-2 text-[11px] font-black rounded-lg text-gray-500 hover:bg-gray-50 transition-all">7 DIAS</button>
+                <button onclick="switchTab('mensal')" id="btn-mensal" class="flex-1 min-w-[70px] py-2 text-[11px] font-black rounded-lg text-gray-500 hover:bg-gray-50 transition-all">30 DIAS</button>
+                <button onclick="switchTab('custokm')" id="btn-custokm" class="flex-1 min-w-[70px] py-2 text-[11px] font-black rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 transition-all">🧮 CUSTO/KM</button>
+                <button onclick="switchTab('backup')" id="btn-backup" class="flex-1 min-w-[70px] py-2 text-[11px] font-black rounded-lg text-purple-600 bg-purple-50 hover:bg-purple-100 transition-all">💾 BACKUP</button>
+            </div>
+
+            <section id="aba-cronometro" class="bg-white p-6 rounded-2xl shadow-xs border border-gray-200 mb-6 max-w-md mx-auto text-center">
+                <h2 class="text-xs font-black text-gray-400 uppercase tracking-wider mb-4">⏱️ Cronômetro de Tempo Online</h2>
+                
+                <div class="bg-slate-900 text-white py-8 px-4 rounded-2xl shadow-inner border border-slate-800 mb-6">
+                    <div id="cronometro-display" class="text-4xl font-black font-mono tracking-widest text-emerald-400">00:00:00</div>
+                    <p id="cronometro-status" class="text-[10px] text-slate-400 uppercase tracking-wide mt-2">Status: Desconectado</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="alternarCronometro()" id="btn-cronometro-play" class="col-span-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black py-3 rounded-xl transition-colors uppercase tracking-wider">
+                        Iniciar Tempo Online
+                    </button>
+                    <button onclick="pararEGravarCronometro()" id="btn-cronometro-stop" class="bg-red-600 hover:bg-red-500 text-white text-xs font-black py-3 rounded-xl transition-colors uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+                        Parar e Registrar
+                    </button>
+                    <button onclick="resetarVisorCronometro()" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-black py-3 rounded-xl transition-colors uppercase tracking-wider">
+                        Limpar Visor
+                    </button>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-4 leading-relaxed">O tempo do cronômetro pode ser transferido automaticamente para o faturamento diário ao clicar em "Parar e Registrar".</p>
+            </section>
+
+            <section id="aba-custo-km" class="hidden bg-white p-5 rounded-2xl shadow-xs border border-gray-200 mb-6 max-w-xl mx-auto">
+                <h2 class="text-sm font-black text-slate-700 uppercase tracking-wider mb-4 pb-2 border-b border-gray-100">🧮 Configuração Avançada de Custo por KM</h2>
+                
+                <div class="space-y-4">
+                    <div class="bg-blue-50 p-4 rounded-xl text-center mb-2">
+                        <p class="text-xs font-bold text-blue-800 uppercase">Seu Custo Estimado por KM Rodado</p>
+                        <p id="txt-custo-km-real" class="text-3xl font-black text-blue-600 mt-1">R$ 0,00</p>
+                        <p class="text-[10px] text-gray-500 mt-1">Base de cálculo: Consumo real + Desgaste por KM + Custos Fixos Mensais rateados em sua média de <b>5.000 KM</b>/mês.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Preço do Combustível (R$/L)</label>
+                            <input type="number" inputmode="decimal" id="ckm-preco-comb" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Consumo Médio (KM/L)</label>
+                            <input type="number" inputmode="decimal" id="ckm-consumo" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                        </div>
+                        
+                        <div class="col-span-2 bg-slate-50 p-3 rounded-xl border border-gray-200">
+                            <span class="block text-[10px] font-black text-slate-600 uppercase mb-2">🛞 Troca de Pneus (Provisão p/ 40.000 KM)</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-gray-400 uppercase mb-1">Preço do Jogo (4 Pneus)</label>
+                                    <input type="number" inputmode="numeric" id="ckm-pneus-valor" oninput="calcularCustoKmBasico()" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-gray-400 uppercase mb-1">Custo Adicional / KM</label>
+                                    <input type="text" id="ckm-pneus-calculado" disabled class="w-full bg-gray-100 border border-gray-200 rounded-lg p-2 text-sm font-bold text-gray-500" value="R$ 0,00">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-span-2 bg-amber-50/50 p-3 rounded-xl border border-amber-100">
+                            <span class="block text-[10px] font-black text-amber-800 uppercase mb-2">📉 Depreciação Real do Veículo (% ao ano)</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-amber-700 uppercase mb-1">Valor Atual FIPE (R$)</label>
+                                    <input type="number" inputmode="numeric" id="ckm-fipe" oninput="calcularCustoKmBasico()" class="w-full bg-white border border-amber-200 rounded-lg p-2 text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-amber-700 uppercase mb-1">Desvalorização (% Ano)</label>
+                                    <input type="number" inputmode="decimal" id="ckm-dep-porcentagem" oninput="calcularCustoKmBasico()" class="w-full bg-white border border-amber-200 rounded-lg p-2 text-sm font-bold" placeholder="Ex: 10">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Parcela Financiamento (R$/Mês)</label>
+                            <input type="number" inputmode="numeric" id="ckm-financiamento" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Manutenção Geral (R$/Mês)</label>
+                            <input type="number" inputmode="numeric" id="ckm-manutencao" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Seguro + IPVA proporcional (R$/Mês)</label>
+                            <input type="number" inputmode="numeric" id="ckm-documento" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Outros/Plano Internet (R$/Mês)</label>
+                            <input type="number" inputmode="numeric" id="ckm-outros" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="aba-backup" class="hidden bg-white p-6 rounded-2xl shadow-xs border border-gray-200 mb-6 max-w-md mx-auto text-center">
+                <h2 class="text-sm font-black text-slate-700 uppercase tracking-wider mb-4 pb-2 border-b border-gray-100">💾 Importar e Exportar Backup</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-purple-50 p-4 rounded-xl text-center">
+                        <p class="text-xs font-bold text-purple-800 uppercase mb-2">Exportar Seus Dados</p>
+                        <p class="text-[10px] text-gray-500 mt-1 mb-4 leading-relaxed">
+                            Escolha baixar o arquivo em seu dispositivo ou enviar diretamente para a sua nuvem (como o <b>Google Drive</b>).
+                        </p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="exportarBackupLocal()" class="bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-black py-3 rounded-xl transition-colors uppercase tracking-wider">
+                                💾 Exportar Local
+                            </button>
+                            <button onclick="compartilharBackupNuvem()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-black py-3 rounded-xl transition-colors uppercase tracking-wider">
+                                ☁️ Enviar p/ Nuvem
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl text-center border border-gray-200">
+                        <p class="text-xs font-bold text-slate-800 uppercase">Importar Seus Dados</p>
+                        <p class="text-[10px] text-gray-500 mt-1 mb-3">Selecione o arquivo de backup previamente salvo para restaurar.</p>
+                        
+                        <label class="block w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-black py-3 rounded-xl transition-colors uppercase tracking-wider cursor-pointer border-dashed">
+                            <span>Selecionar Arquivo</span>
+                            <input type="file" id="input-backup-file" accept=".json" onchange="importarBackup(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+
+            <div id="painel-financeiro" class="hidden">
+
+                <section id="secao-inputs" class="bg-white p-5 rounded-2xl shadow-xs border border-gray-200 mb-6">
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
+                        <h2 class="text-xs font-black text-gray-400 uppercase tracking-wider">✍️ Lançamento do Dia</h2>
+                        <input type="date" id="input-data" onchange="carregarDadosDaData()" class="bg-gray-100 border border-gray-300 rounded-lg p-1 px-2 text-xs font-bold focus:outline-none text-gray-700">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-amber-700 uppercase mb-1">Faturamento (R$)</label>
+                            <input type="number" inputmode="decimal" id="input-faturamento" oninput="salvarEDispararCalculo()" placeholder="0,00" class="w-full bg-amber-50/50 border border-amber-200 rounded-xl p-3 font-bold text-amber-900 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-red-700 uppercase mb-1">Despesas Diretas (R$)</label>
+                            <input type="number" inputmode="decimal" id="input-despesas" oninput="salvarEDispararCalculo()" placeholder="0,00" class="w-full bg-red-50/50 border border-red-200 rounded-xl p-3 font-bold text-red-900 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Total Viagens</label>
+                            <input type="number" inputmode="numeric" id="input-viagens" oninput="salvarEDispararCalculo()" placeholder="0" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-bold text-gray-900 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Tempo Online (h)</label>
+                            <input type="number" inputmode="decimal" step="0.01" id="input-tempo" oninput="salvarEDispararCalculo()" placeholder="0.00" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-bold text-gray-900 text-base">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Quilometragem Rodada (KM)</label>
+                            <input type="number" inputmode="numeric" id="input-km" oninput="salvarEDispararCalculo()" placeholder="0" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-bold text-gray-900 text-base">
+                        </div>
+                    </div>
+                </section>
+
+                <div class="grid grid-cols-1 gap-3 mb-6">
+                    <div class="bg-faturamento p-4 rounded-2xl shadow-xs">
+                        <p id="label-fat-principal" class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Faturamento do Dia</p>
+                        <p id="txt-faturamento" class="text-2xl font-black cor-faturamento mt-1">R$ 0,00</p>
+                    </div>
+                    <div class="bg-despesa p-4 rounded-2xl shadow-xs">
+                        <p id="label-desp-principal" class="text-[10px] font-bold uppercase tracking-wider text-red-800">Despesas Diárias (Com Custo de KM)</p>
+                        <p id="txt-despesas" class="text-2xl font-black cor-despesa mt-1">R$ 0,00</p>
+                    </div>
+                    <div class="bg-saldo p-4 rounded-2xl shadow-xs">
+                        <p id="label-saldo-principal" class="text-[10px] font-bold uppercase tracking-wider text-blue-800">Saldo Líquido Real</p>
+                        <p id="txt-saldo" class="text-2xl font-black cor-saldo mt-1">R$ 0,00</p>
+                    </div>
+                </div>
+
+                <h2 id="titulo-metricas" class="text-sm font-black text-gray-500 uppercase tracking-wider mb-3 px-1">Métricas Detalhadas (Dia)</h2>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="bg-white p-3 rounded-xl border border-gray-100">
+                        <p class="text-[10px] text-gray-400 font-bold uppercase">Total Viagens</p>
+                        <p id="m-viagens" class="text-base font-bold text-gray-800 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-gray-100">
+                        <p class="text-[10px] text-gray-400 font-bold uppercase">Tempo Online</p>
+                        <p id="m-tempo" class="text-base font-bold text-gray-800 mt-0.5">0h</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-gray-100">
+                        <p class="text-[10px] text-gray-400 font-bold uppercase">KM Rodado</p>
+                        <p id="m-km" class="text-base font-bold text-gray-800 mt-0.5">0 km</p>
+                    </div>
+
+                    <div class="bg-amber-50/40 p-3 rounded-xl border border-amber-100/50">
+                        <p class="text-[10px] text-amber-700 font-bold uppercase">Fat. / Viagem</p>
+                        <p id="m-fat-viagem" class="text-base font-bold text-amber-900 mt-0.5">R$ 0,00</p>
+                    </div>
+                    <div class="bg-amber-50/40 p-3 rounded-xl border border-amber-100/50">
+                        <p class="text-[10px] text-amber-700 font-bold uppercase">Fat. / Hora</p>
+                        <p id="m-fat-hora" class="text-base font-bold text-amber-900 mt-0.5">R$ 0,00</p>
+                    </div>
+                    <div class="bg-amber-50/40 p-3 rounded-xl border border-amber-100/50">
+                        <p class="text-[10px] text-amber-700 font-bold uppercase">Fat. / KM</p>
+                        <p id="m-fat-km" class="text-base font-bold text-amber-900 mt-0.5">R$ 0,00</p>
+                    </div>
+
+                    <div class="bg-red-50/40 p-3 rounded-xl border border-red-100/50">
+                        <p class="text-[10px] text-red-700 font-bold uppercase">Custo / Viagem</p>
+                        <p id="m-custo-viagem" class="text-base font-bold text-red-900 mt-0.5">R$ 0,00</p>
+                    </div>
+                    <div class="bg-red-50/40 p-3 rounded-xl border border-red-100/50">
+                        <p class="text-[10px] text-red-700 font-bold uppercase">Custo / Hora</p>
+                        <p id="m-custo-hora" class="text-base font-bold text-red-900 mt-0.5">R$ 0,00</p>
+                    </div>
+                    <div class="bg-red-50/40 p-3 rounded-xl border border-red-100/50">
+                        <p class="text-[10px] text-red-700 font-bold uppercase">Custo / KM</p>
+                        <p id="m-custo-km" class="text-base font-bold text-red-900 mt-0.5">R$ 0,00</p>
+                    </div>
+
+                    <div class="bg-blue-50/40 p-3 rounded-xl border border-blue-100/50">
+                        <p class="text-[10px] text-blue-700 font-bold uppercase">Lucro / Viagem</p>
+                        <p id="m-lucro-viagem" class="text-base font-bold text-blue-900 mt-0.5">R$ 0,00</p>
+                    </div>
+                    <div class="bg-blue-50/40 p-3 rounded-xl border border-blue-100/50">
+                        <p class="text-[10px] text-blue-700 font-bold uppercase">Lucro / Hora</p>
+                        <p id="m-lucro-hora" class="text-base font-bold text-blue-900 mt-0.5">R$ 0,00</p>
+                    </div>
+                    <div class="bg-blue-50/40 p-3 rounded-xl border border-blue-100/50">
+                        <p class="text-[10px] text-blue-700 font-bold uppercase">Lucro / KM</p>
+                        <p id="m-lucro-km" class="text-base font-bold text-blue-900 mt-0.5">R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIk1ldSBDUE1BIC0gQ29udHJvbGUgcGFyYSBNb3RvcmlzdGFzIiwKICAic2hvcnRfbmFtZSI6ICJNZXUgQ1BNQSIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjZjhmYWZjIiwKICAidGhlbWVfY29sb3IiOiAiIzBmMTcyYSIKfQ==">
+
+    <script src="script.js"></script>
+</body>
+</html>

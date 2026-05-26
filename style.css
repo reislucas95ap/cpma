@@ -1,0 +1,12 @@
+.cor-faturamento { color: #D97706; }
+.cor-despesa { color: #EF4444; }
+.cor-saldo { color: #3B82F6; }
+
+.bg-faturamento { background-color: #FEF3C7; border-left: 4px solid #FBBF24; }
+.bg-despesa { background-color: #FEE2E2; border-left: 4px solid #EF4444; }
+.bg-saldo { background-color: #DBEAFE; border-left: 4px solid #3B82F6; }
+
+button, input, select {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
