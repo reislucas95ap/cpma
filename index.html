@@ -3,27 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Meu CPMA - Controle para Motoristas por Aplicativos</title>
+    <title>Meu CPMA - Controle para Motoristas</title>
     
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0f172a">
     
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="style.css">
-    <!-- Link do manifest -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#000000">
-
-        <!-- Registro do Service Worker -->
-        <script>
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js')
-            .then(() => console.log('Service Worker registrado com sucesso!'))
-            .catch(err => console.log('Falha ao registrar: ', err));
-             }
-            </script>
-
+    <link rel="stylesheet" href="style.css?v=1.4">
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans min-h-screen pb-12 select-none">
 
@@ -57,7 +44,7 @@
     <div id="conteudo-app" class="hidden">
         <header class="bg-slate-900 text-white pt-8 pb-5 shadow-md text-center sticky top-0 z-40 flex flex-col items-center justify-center relative">
             <h1 class="text-xl font-bold tracking-wide">🚕 Meu CPMA</h1>
-            <p class="text-xs text-gray-400 mt-0.5">Controle para Motoristas por Aplicativos</p>
+            <p class="text-xs text-gray-400 mt-0.5">Controle para Motoristas <span class="text-[9px] text-emerald-400 font-black ml-1">v1.4</span></p>
             
             <button onclick="executarLogout()" class="absolute right-4 bottom-5 text-[10px] font-black tracking-wider text-red-400 hover:text-red-300 uppercase border border-red-500/30 px-2 py-1 rounded-md">
                 Bloquear 🔒
@@ -98,9 +85,22 @@
             </section>
 
             <section id="aba-custo-km" class="hidden bg-white p-5 rounded-2xl shadow-xs border border-gray-200 mb-6 max-w-xl mx-auto">
-                <h2 class="text-sm font-black text-slate-700 uppercase tracking-wider mb-4 pb-2 border-b border-gray-100">🧮 Configuração Avançada de Custo por KM</h2>
+                <h2 class="text-sm font-black text-slate-700 uppercase tracking-wider mb-4 pb-2 border-b border-gray-100">🧮 Configuração Avançada</h2>
                 
                 <div class="space-y-4">
+                    
+                    <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200 text-center mb-4">
+                        <span class="block text-[11px] font-black text-emerald-800 uppercase tracking-wider mb-3">🎯 Meta de Lucro Mensal</span>
+                        <div class="flex flex-col items-center">
+                            <label class="block text-[10px] font-bold text-emerald-700 mb-1">Qual o lucro líquido (livre) desejado no mês?</label>
+                            <div class="flex items-center gap-2 max-w-[200px]">
+                                <span class="font-bold text-gray-500">R$</span>
+                                <input type="text" inputmode="decimal" id="ckm-meta-mensal" oninput="salvarMetaMensal()" onkeyup="salvarMetaMensal()" onchange="salvarMetaMensal()" onblur="salvarMetaMensal()" class="w-full bg-white border border-emerald-300 rounded-lg p-2.5 text-center font-black text-lg text-emerald-900 focus:outline-emerald-500" placeholder="Ex: 6000">
+                            </div>
+                        </div>
+                        <p class="text-[9px] text-emerald-600 mt-3 font-medium leading-relaxed">O aplicativo fará a divisão automática desse valor por 30 para calcular e acompanhar o seu progresso da meta por dia.</p>
+                    </div>
+
                     <div class="bg-blue-50 p-4 rounded-xl text-center mb-2">
                         <p class="text-xs font-bold text-blue-800 uppercase">Seu Custo Estimado por KM Rodado</p>
                         <p id="txt-custo-km-real" class="text-3xl font-black text-blue-600 mt-1">R$ 0,00</p>
@@ -110,11 +110,11 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Preço do Combustível (R$/L)</label>
-                            <input type="number" inputmode="decimal" id="ckm-preco-comb" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                            <input type="text" inputmode="decimal" id="ckm-preco-comb" oninput="calcularCustoKmBasico()" onkeyup="calcularCustoKmBasico()" onchange="calcularCustoKmBasico()" onblur="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Consumo Médio (KM/L)</label>
-                            <input type="number" inputmode="decimal" id="ckm-consumo" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                            <input type="text" inputmode="decimal" id="ckm-consumo" oninput="calcularCustoKmBasico()" onkeyup="calcularCustoKmBasico()" onchange="calcularCustoKmBasico()" onblur="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
                         </div>
                         
                         <div class="col-span-2 bg-slate-50 p-3 rounded-xl border border-gray-200">
@@ -122,7 +122,7 @@
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[9px] font-bold text-gray-400 uppercase mb-1">Preço do Jogo (4 Pneus)</label>
-                                    <input type="number" inputmode="numeric" id="ckm-pneus-valor" oninput="calcularCustoKmBasico()" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm font-bold">
+                                    <input type="text" inputmode="numeric" id="ckm-pneus-valor" oninput="calcularCustoKmBasico()" onkeyup="calcularCustoKmBasico()" onchange="calcularCustoKmBasico()" onblur="calcularCustoKmBasico()" class="w-full bg-white border border-gray-200 rounded-lg p-2 text-sm font-bold">
                                 </div>
                                 <div>
                                     <label class="block text-[9px] font-bold text-gray-400 uppercase mb-1">Custo Adicional / KM</label>
@@ -132,34 +132,34 @@
                         </div>
 
                         <div class="col-span-2 bg-amber-50/50 p-3 rounded-xl border border-amber-100">
-                            <span class="block text-[10px] font-black text-amber-800 uppercase mb-2">📉 Depreciação Real do Veículo (% ao ano)</span>
+                            <span class="block text-[10px] font-black text-amber-800 uppercase mb-2">📉 Depreciação Real (% ao ano)</span>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-[9px] font-bold text-amber-700 uppercase mb-1">Valor Atual FIPE (R$)</label>
-                                    <input type="number" inputmode="numeric" id="ckm-fipe" oninput="calcularCustoKmBasico()" class="w-full bg-white border border-amber-200 rounded-lg p-2 text-sm font-bold">
+                                    <input type="text" inputmode="numeric" id="ckm-fipe" oninput="calcularCustoKmBasico()" onkeyup="calcularCustoKmBasico()" onchange="calcularCustoKmBasico()" onblur="calcularCustoKmBasico()" class="w-full bg-white border border-amber-200 rounded-lg p-2 text-sm font-bold">
                                 </div>
                                 <div>
                                     <label class="block text-[9px] font-bold text-amber-700 uppercase mb-1">Desvalorização (% Ano)</label>
-                                    <input type="number" inputmode="decimal" id="ckm-dep-porcentagem" oninput="calcularCustoKmBasico()" class="w-full bg-white border border-amber-200 rounded-lg p-2 text-sm font-bold" placeholder="Ex: 10">
+                                    <input type="text" inputmode="decimal" id="ckm-dep-porcentagem" oninput="calcularCustoKmBasico()" onkeyup="calcularCustoKmBasico()" onchange="calcularCustoKmBasico()" onblur="calcularCustoKmBasico()" class="w-full bg-white border border-amber-200 rounded-lg p-2 text-sm font-bold" placeholder="Ex: 10">
                                 </div>
                             </div>
                         </div>
 
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Parcela Financiamento (R$/Mês)</label>
-                            <input type="number" inputmode="numeric" id="ckm-financiamento" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                            <input type="text" inputmode="numeric" id="ckm-financiamento" oninput="calcularCustoKmBasico()" onkeyup="calcularCustoKmBasico()" onchange="calcularCustoKmBasico()" onblur="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Manutenção Geral (R$/Mês)</label>
-                            <input type="number" inputmode="numeric" id="ckm-manutencao" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                            <input type="text" inputmode="numeric" id="ckm-manutencao" oninput="calcularCustoKmBasico()" onkeyup="calcularCustoKmBasico()" onchange="calcularCustoKmBasico()" onblur="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Seguro + IPVA proporcional (R$/Mês)</label>
-                            <input type="number" inputmode="numeric" id="ckm-documento" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Seguro + IPVA (R$/Mês)</label>
+                            <input type="text" inputmode="numeric" id="ckm-documento" oninput="calcularCustoKmBasico()" onkeyup="calcularCustoKmBasico()" onchange="calcularCustoKmBasico()" onblur="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Outros/Plano Internet (R$/Mês)</label>
-                            <input type="number" inputmode="numeric" id="ckm-outros" oninput="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Internet/Outros (R$/Mês)</label>
+                            <input type="text" inputmode="numeric" id="ckm-outros" oninput="calcularCustoKmBasico()" onkeyup="calcularCustoKmBasico()" onchange="calcularCustoKmBasico()" onblur="calcularCustoKmBasico()" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 font-bold text-sm">
                         </div>
                     </div>
                 </div>
@@ -172,7 +172,7 @@
                     <div class="bg-purple-50 p-4 rounded-xl text-center">
                         <p class="text-xs font-bold text-purple-800 uppercase mb-2">Exportar Seus Dados</p>
                         <p class="text-[10px] text-gray-500 mt-1 mb-4 leading-relaxed">
-                            Escolha baixar o arquivo em seu dispositivo ou enviar diretamente para a sua nuvem (como o <b>Google Drive</b>).
+                            Escolha baixar o arquivo em seu dispositivo ou enviar diretamente para a sua nuvem.
                         </p>
                         <div class="grid grid-cols-2 gap-2">
                             <button onclick="exportarBackupLocal()" class="bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-black py-3 rounded-xl transition-colors uppercase tracking-wider">
@@ -199,7 +199,7 @@
 
             <div id="painel-financeiro" class="hidden">
 
-                <section id="secao-inputs" class="bg-white p-5 rounded-2xl shadow-xs border border-gray-200 mb-6">
+                <section id="secao-inputs" class="bg-white p-5 rounded-2xl shadow-xs border border-gray-200 mb-6 relative">
                     <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
                         <h2 class="text-xs font-black text-gray-400 uppercase tracking-wider">✍️ Lançamento do Dia</h2>
                         <input type="date" id="input-data" onchange="carregarDadosDaData()" class="bg-gray-100 border border-gray-300 rounded-lg p-1 px-2 text-xs font-bold focus:outline-none text-gray-700">
@@ -208,24 +208,42 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[10px] font-bold text-amber-700 uppercase mb-1">Faturamento (R$)</label>
-                            <input type="number" inputmode="decimal" id="input-faturamento" oninput="salvarEDispararCalculo()" placeholder="0,00" class="w-full bg-amber-50/50 border border-amber-200 rounded-xl p-3 font-bold text-amber-900 text-base">
+                            <input type="text" inputmode="decimal" id="input-faturamento" oninput="salvarEDispararCalculo()" onkeyup="salvarEDispararCalculo()" onchange="salvarEDispararCalculo()" onblur="salvarEDispararCalculo()" placeholder="0,00" class="w-full bg-amber-50/50 border border-amber-200 rounded-xl p-3 font-bold text-amber-900 text-base">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-red-700 uppercase mb-1">Despesas Diretas (R$)</label>
-                            <input type="number" inputmode="decimal" id="input-despesas" oninput="salvarEDispararCalculo()" placeholder="0,00" class="w-full bg-red-50/50 border border-red-200 rounded-xl p-3 font-bold text-red-900 text-base">
+                            <input type="text" inputmode="decimal" id="input-despesas" oninput="salvarEDispararCalculo()" onkeyup="salvarEDispararCalculo()" onchange="salvarEDispararCalculo()" onblur="salvarEDispararCalculo()" placeholder="0,00" class="w-full bg-red-50/50 border border-red-200 rounded-xl p-3 font-bold text-red-900 text-base">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Total Viagens</label>
-                            <input type="number" inputmode="numeric" id="input-viagens" oninput="salvarEDispararCalculo()" placeholder="0" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-bold text-gray-900 text-base">
+                            <input type="text" inputmode="numeric" id="input-viagens" oninput="salvarEDispararCalculo()" onkeyup="salvarEDispararCalculo()" onchange="salvarEDispararCalculo()" onblur="salvarEDispararCalculo()" placeholder="0" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-bold text-gray-900 text-base">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Tempo Online (h)</label>
-                            <input type="number" inputmode="decimal" step="0.01" id="input-tempo" oninput="salvarEDispararCalculo()" placeholder="0.00" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-bold text-gray-900 text-base">
+                            <input type="text" inputmode="decimal" id="input-tempo" oninput="salvarEDispararCalculo()" onkeyup="salvarEDispararCalculo()" onchange="salvarEDispararCalculo()" onblur="salvarEDispararCalculo()" placeholder="0.00" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-bold text-gray-900 text-base">
                         </div>
                         <div class="col-span-2">
                             <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Quilometragem Rodada (KM)</label>
-                            <input type="number" inputmode="numeric" id="input-km" oninput="salvarEDispararCalculo()" placeholder="0" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-bold text-gray-900 text-base">
+                            <input type="text" inputmode="numeric" id="input-km" oninput="salvarEDispararCalculo()" onkeyup="salvarEDispararCalculo()" onchange="salvarEDispararCalculo()" onblur="salvarEDispararCalculo()" placeholder="0" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 font-bold text-gray-900 text-base">
                         </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-4 rounded-2xl shadow-xs border border-gray-200 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <label id="lbl-titulo-meta" class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">🎯 Meta de Lucro (Líquido)</label>
+                        <div class="flex items-center gap-1">
+                            <span id="lbl-valor-meta-calculada" class="text-xs font-black text-gray-800">Alvo: R$ 0,00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="w-full bg-gray-100 rounded-full h-3 mb-1.5 relative overflow-hidden">
+                        <div id="barra-progresso" class="bg-amber-400 h-3 rounded-full transition-all duration-700" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="flex justify-between text-[10px]">
+                        <span id="txt-progresso-porcentagem" class="font-bold text-amber-600">0% alcançado</span>
+                        <span id="txt-progresso-falta" class="font-bold text-gray-500">Falta: R$ 0,00</span>
                     </div>
                 </section>
 
@@ -294,9 +312,10 @@
                         <p class="text-[10px] text-blue-700 font-bold uppercase">Lucro / Hora</p>
                         <p id="m-lucro-hora" class="text-base font-bold text-blue-900 mt-0.5">R$ 0,00</p>
                     </div>
-                    <div class="bg-blue-50/40 p-3 rounded-xl border border-blue-100/50">
-                        <p class="text-[10px] text-blue-700 font-bold uppercase">Lucro / KM</p>
-                        <p id="m-lucro-km" class="text-base font-bold text-blue-900 mt-0.5">R$ 0,00</p>
+                    
+                    <div class="bg-emerald-100 border-2 border-emerald-400 p-3 rounded-xl shadow-sm col-span-2 sm:col-span-1 transform transition-all hover:scale-105">
+                        <p class="text-[10px] text-emerald-800 font-black uppercase tracking-wider">✨ Líquido Real / KM</p>
+                        <p id="m-lucro-km" class="text-xl font-black text-emerald-900 mt-0.5">R$ 0,00</p>
                     </div>
                 </div>
             </div>
@@ -305,6 +324,16 @@
 
     <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIk1ldSBDUE1BIC0gQ29udHJvbGUgcGFyYSBNb3RvcmlzdGFzIiwKICAic2hvcnRfbmFtZSI6ICJNZXUgQ1BNQSIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjZjhmYWZjIiwKICAidGhlbWVfY29sb3IiOiAiIzBmMTcyYSIKfQ==">
 
-    <script src="script.js"></script>
+    <script src="script.js?v=1.4"></script>
+
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js')
+        .then(reg => console.log('Service Worker registrado com sucesso!', reg))
+        .catch(err => console.log('Erro ao registrar Service Worker:', err));
+    });
+  }
+    </script>
 </body>
 </html>
